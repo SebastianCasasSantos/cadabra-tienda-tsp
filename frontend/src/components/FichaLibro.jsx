@@ -8,11 +8,20 @@ import Portada from './Portada.jsx';
 export default function FichaLibro({ id, conSesion, onAgregar, onComprar, onIniciarSesion, onCerrar }) {
   const [libro, setLibro] = useState(null);
   const [error, setError] = useState('');
-  const [cantidad, setCantidad] = useState(1);
+  const [cantidadTexto, setCantidadTexto] = useState('1'); // texto del campo (puede estar vacío mientras se escribe)
   const [mensaje, setMensaje] = useState(null);     // { texto, error }
   const [ocupado, setOcupado] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [pedido, setPedido] = useState(null);       // último pedido realizado desde esta ficha
+
+  // Cantidad efectiva: entero entre 1 y las existencias (un campo vacío cuenta como 1).
+  const cantidad = Math.min(libro?.stock ?? 1, Math.max(1, parseInt(cantidadTexto, 10) || 1));
+
+  function cambiarCantidad(e) {
+    const texto = e.target.value;
+    if (texto === '') return setCantidadTexto('');
+    setCantidadTexto(String(Math.min(libro.stock, Math.max(1, Math.floor(Number(texto)) || 1))));
+  }
 
   // Ejecuta una acción mostrando el error del servidor si falla.
   async function ejecutar(accion) {
@@ -38,7 +47,7 @@ export default function FichaLibro({ id, conSesion, onAgregar, onComprar, onInic
     if (!nuevo) return; // sesión vencida: App ya cerró la ficha
     const stock = libro.stock - cantidad;
     setLibro({ ...libro, stock });
-    setCantidad(1);
+    setCantidadTexto('1');
     setPedido(nuevo);
     setConfirmando(false);
   });
@@ -95,8 +104,8 @@ export default function FichaLibro({ id, conSesion, onAgregar, onComprar, onInic
                     </div>
                   ) : (
                     <div className="agregar">
-                      <input type="number" min="1" max={libro.stock} value={cantidad} aria-label="Cantidad"
-                        onChange={(e) => setCantidad(Math.min(libro.stock, Math.max(1, Math.floor(Number(e.target.value)) || 1)))} />
+                      <input type="number" min="1" max={libro.stock} value={cantidadTexto} aria-label="Cantidad"
+                        onChange={cambiarCantidad} onBlur={() => setCantidadTexto(String(cantidad))} />
                       <button className="secundario" onClick={agregar} disabled={ocupado}>Agregar al carro</button>
                       <button onClick={() => { setMensaje(null); setConfirmando(true); }} disabled={ocupado}>Comprar ahora</button>
                     </div>

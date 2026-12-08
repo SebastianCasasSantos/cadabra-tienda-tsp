@@ -119,7 +119,9 @@ curl "http://localhost:3001/libros/filtro?categoria=Novela&precio_max=120000"
 - El carro guarda la cantidad por ítem y no permite superar el stock.
 
 ## Pruebas
-Hay un archivo de pruebas por módulo en `backend/tests/`. Se ejecutan contra la API real y una base de datos PostgreSQL, sin simulaciones.
+
+### Backend (`backend/tests/`)
+Un archivo por módulo. Se ejecutan contra la API real y una base de datos PostgreSQL, sin simulaciones.
 
 | Archivo | Módulos |
 |---|---|
@@ -141,3 +143,22 @@ npm test
 Para usar otra base: `TEST_DATABASE_URL=postgresql://usuario:clave@localhost:5432/otra_base npm test`. Las pruebas se niegan a correr contra la base `cadabra`.
 
 Incluyen la prueba de dos compras simultáneas del último ejemplar, que necesita un PostgreSQL real.
+
+### Frontend (`frontend/tests/`)
+Vitest y React Testing Library. La API se simula, así que no hace falta backend ni base de datos.
+
+| Archivo | Qué prueba |
+|---|---|
+| `autenticacion.test.jsx` | 1.1 Formularios de registro e inicio de sesión |
+| `busquedas.test.jsx` | 1.2 Búsqueda básica y 1.3 filtros de la búsqueda avanzada |
+| `catalogo.test.jsx` | 1.4 Tarjeta, portada y ficha del libro |
+| `compra.test.jsx` | 1.5 Compra desde la ficha: confirmación, errores y cantidad |
+| `carro.test.jsx` | 1.6 Carro de compras y compra del carro completo |
+| `pedidos.test.jsx` | 1.7 Historial de pedidos |
+| `app.test.jsx` | Pantalla completa: sesión, catálogo, carro, compra e historial integrados |
+| `api.test.js` | Llamadas al backend y almacenamiento de la sesión |
+
+```bash
+cd frontend
+npm test
+```
