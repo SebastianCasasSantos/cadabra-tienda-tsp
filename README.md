@@ -118,6 +118,16 @@ curl "http://localhost:3001/libros/filtro?categoria=Novela&precio_max=120000"
 - El precio es `numeric(10,2)` y cada pedido guarda el precio del momento de la compra.
 - El carro guarda la cantidad por ítem y no permite superar el stock.
 
+## Imágenes
+Las portadas están en `frontend/public/portadas/` y cada libro las enlaza desde `seed.sql` (columna `libros.imagen`, por ejemplo `/portadas/rayuela.jpeg`). Vite las sirve en esa misma ruta.
+
+Si un libro no tiene imagen, o el archivo no carga, la interfaz dibuja una portada con el título y el autor.
+
+Para cambiar una portada se reemplaza el archivo, o se cambia su ruta sin reiniciar los datos:
+```sql
+UPDATE libros SET imagen = '/portadas/nueva.jpg' WHERE id = 1;
+```
+
 ## Pruebas
 
 ### Backend (`backend/tests/`)

@@ -1,6 +1,7 @@
 // Módulos 1.2 (búsqueda básica), 1.3 (búsqueda avanzada) y 1.4 (artículos y características).
 import { test, before, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
 import { iniciar, cerrar, api, sql } from './helpers.js';
 
 before(iniciar);
@@ -34,6 +35,16 @@ describe('1.4 Artículos y características', () => {
     for (const l of lista) {
       const ficha = (await api('GET', `/libros/${l.id}`)).cuerpo;
       assert.ok(ficha.descripcion_larga?.trim(), `libro ${l.id} sin descripción ampliada`);
+    }
+  });
+
+  test('cada libro tiene imagen y el archivo existe en frontend/public', async () => {
+    const lista = (await api('GET', '/libros')).cuerpo;
+    for (const l of lista) {
+      assert.ok(l.imagen?.startsWith('/portadas/'), `${l.titulo} no tiene imagen`);
+      await access(new URL(`../../frontend/public${l.imagen}`, import.meta.url)).catch(() => {
+        assert.fail(`no existe el archivo de ${l.titulo}: ${l.imagen}`);
+      });
     }
   });
 

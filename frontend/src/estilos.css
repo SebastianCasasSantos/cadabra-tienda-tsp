@@ -78,3 +78,6 @@ dd { margin: 0; }
 .total-pedido { text-align: right; margin: 0; }
 
 .descripcion-larga { line-height: 1.5; }
+
+/* Las portadas tienen proporciones distintas: se muestran completas, sin recortar el título. */
+img.portada { object-fit: contain; background: #f1ebe3; }
