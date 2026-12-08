@@ -4,6 +4,8 @@ import Buscador from './components/Buscador.jsx';
 import FiltrosAvanzados from './components/FiltrosAvanzados.jsx';
 import TarjetaLibro from './components/TarjetaLibro.jsx';
 import FichaLibro from './components/FichaLibro.jsx';
+import Autenticacion from './components/Autenticacion.jsx';
+import { leerSesion, guardarSesion, borrarSesion } from './sesion.js';
 
 export default function App() {
   const [libros, setLibros] = useState([]);
@@ -13,6 +15,18 @@ export default function App() {
   const [error, setError] = useState('');
   const [abierto, setAbierto] = useState(null); // id del libro cuya ficha está abierta
   const ultimaPeticion = useRef(0);
+  const [sesion, setSesion] = useState(leerSesion); // { usuario, token } o null
+  const [vista, setVista] = useState('catalogo');   // 'catalogo' | 'login' | 'registro'
+
+  function entrar(nueva) {
+    guardarSesion(nueva);
+    setSesion(nueva);
+    setVista('catalogo');
+  }
+  function salir() {
+    borrarSesion();
+    setSesion(null);
+  }
 
   // Ejecuta una consulta e ignora la respuesta si ya se lanzó otra más reciente.
   async function consultar(peticion) {
@@ -42,8 +56,32 @@ export default function App() {
       <header className="cabecera">
         <h1>Cadabra</h1>
         <p>Libros de colección</p>
+        <nav className="sesion">
+          {sesion ? (
+            <>
+              <span>Hola, {sesion.usuario.nombre}</span>
+              <button className="secundario" onClick={salir}>Salir</button>
+            </>
+          ) : (
+            <>
+              <button className="secundario" onClick={() => setVista('login')}>Iniciar sesión</button>
+              <button onClick={() => setVista('registro')}>Registrarse</button>
+            </>
+          )}
+        </nav>
       </header>
 
+      {vista !== 'catalogo' && !sesion ? (
+        <main>
+          <Autenticacion
+            key={vista}
+            modo={vista}
+            onEntrar={entrar}
+            onCambiarModo={() => setVista(vista === 'login' ? 'registro' : 'login')}
+            onCancelar={() => setVista('catalogo')}
+          />
+        </main>
+      ) : (
       <main>
         <Buscador
           ocupado={cargando}
@@ -71,6 +109,7 @@ export default function App() {
           {libros.map((l) => <TarjetaLibro key={l.id} libro={l} onAbrir={setAbierto} />)}
         </section>
       </main>
+      )}
 
       {abierto && <FichaLibro id={abierto} onCerrar={() => setAbierto(null)} />}
     </>
