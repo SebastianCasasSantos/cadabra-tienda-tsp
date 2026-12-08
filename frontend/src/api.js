@@ -57,3 +57,6 @@ export const comprarLibro = (token, libroId, cantidad) => pedir('/pedidos', conT
 
 // Compra todo el carro (POST /pedidos sin cuerpo). Devuelve el pedido con todos sus ítems.
 export const comprarCarro = (token) => pedir('/pedidos', conToken(token, { method: 'POST' }));
+
+// Historial de pedidos del usuario: [{ id, total, creado_en, items: [{ libro_id, titulo, cantidad, precio_unitario }] }]
+export const obtenerPedidos = (token) => pedir('/pedidos/usuario', conToken(token));

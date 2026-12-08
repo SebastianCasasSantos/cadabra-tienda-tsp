@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro, comprarLibro, comprarCarro } from './api.js';
+import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro, comprarLibro, comprarCarro, obtenerPedidos } from './api.js';
 import Buscador from './components/Buscador.jsx';
 import FiltrosAvanzados from './components/FiltrosAvanzados.jsx';
 import TarjetaLibro from './components/TarjetaLibro.jsx';
 import FichaLibro from './components/FichaLibro.jsx';
 import Autenticacion from './components/Autenticacion.jsx';
 import Carro from './components/Carro.jsx';
+import Pedidos from './components/Pedidos.jsx';
 import { leerSesion, guardarSesion, borrarSesion } from './sesion.js';
 
 export default function App() {
@@ -17,7 +18,7 @@ export default function App() {
   const [abierto, setAbierto] = useState(null); // id del libro cuya ficha está abierta
   const ultimaPeticion = useRef(0);
   const [sesion, setSesion] = useState(leerSesion); // { usuario, token } o null
-  const [vista, setVista] = useState('catalogo');   // 'catalogo' | 'login' | 'registro' | 'carro'
+  const [vista, setVista] = useState('catalogo');   // 'catalogo' | 'login' | 'registro' | 'carro' | 'pedidos'
   const [carro, setCarro] = useState(null);          // { items, cantidad_articulos, total } o null
 
   function entrar(nueva) {
@@ -81,6 +82,14 @@ export default function App() {
       if (!sesionVencida(e)) throw e;
     }
   }
+  // Historial: se pide cada vez que se abre la pantalla, para que incluya la última compra.
+  async function cargarPedidos() {
+    try {
+      return await obtenerPedidos(sesion.token);
+    } catch (e) {
+      if (!sesionVencida(e)) throw e;
+    }
+  }
   async function quitar(libroId) {
     try {
       setCarro(await quitarDelCarro(sesion.token, libroId));
@@ -121,9 +130,9 @@ export default function App() {
           {sesion ? (
             <>
               <span>Hola, {sesion.usuario.nombre}</span>
-              <button className="secundario" onClick={() => setVista(vista === 'carro' ? 'catalogo' : 'carro')}>
-                {vista === 'carro' ? 'Catálogo' : `Carro (${carro?.cantidad_articulos ?? 0})`}
-              </button>
+              {vista !== 'catalogo' && <button className="secundario" onClick={() => setVista('catalogo')}>Catálogo</button>}
+              <button className="secundario" onClick={() => setVista('pedidos')}>Mis pedidos</button>
+              <button className="secundario" onClick={() => setVista('carro')}>Carro ({carro?.cantidad_articulos ?? 0})</button>
               <button className="secundario" onClick={salir}>Salir</button>
             </>
           ) : (
@@ -135,7 +144,11 @@ export default function App() {
         </nav>
       </header>
 
-      {vista === 'carro' && sesion ? (
+      {vista === 'pedidos' && sesion ? (
+        <main>
+          <Pedidos cargar={cargarPedidos} onVerCatalogo={() => setVista('catalogo')} />
+        </main>
+      ) : vista === 'carro' && sesion ? (
         <main>
           <Carro carro={carro} onQuitar={quitar} onComprarTodo={comprarTodo} onSeguirComprando={() => setVista('catalogo')} />
         </main>

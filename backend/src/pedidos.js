@@ -1,6 +1,7 @@
-// Módulo 1.5: compra. Requiere sesión iniciada.
+// Módulos 1.5 (compra) y 1.7 (historial). Requieren sesión iniciada.
 //   POST /pedidos { libro_id, cantidad }  -> compra por artículo
 //   POST /pedidos (sin cuerpo)            -> compra todo el carro
+//   GET  /pedidos/usuario                 -> historial de pedidos del usuario
 import { Router } from 'express';
 import { pool } from './db.js';
 import { requerirSesion } from './auth.js';
@@ -72,6 +73,27 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: 'Error al registrar el pedido' });
   } finally {
     cliente.release();
+  }
+});
+
+// Historial: los pedidos del usuario, del más reciente al más antiguo, con sus ítems.
+router.get('/usuario', async (req, res) => {
+  try {
+    const pedidos = await pool.query(
+      'SELECT id, total::float8 AS total, creado_en FROM pedidos WHERE usuario_id = $1 ORDER BY id DESC', [req.usuario.id]);
+    const items = await pool.query(
+      `SELECT pi.pedido_id, pi.libro_id, l.titulo, pi.cantidad, pi.precio_unitario::float8 AS precio_unitario
+         FROM pedido_items pi
+         JOIN pedidos p ON p.id = pi.pedido_id
+         JOIN libros l ON l.id = pi.libro_id
+        WHERE p.usuario_id = $1 ORDER BY pi.pedido_id, l.titulo`, [req.usuario.id]);
+    res.json(pedidos.rows.map((p) => ({
+      ...p,
+      items: items.rows.filter((i) => i.pedido_id === p.id).map(({ pedido_id, ...resto }) => resto),
+    })));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al consultar los pedidos' });
   }
 });
 
