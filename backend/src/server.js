@@ -1,10 +1,12 @@
 import express from 'express';
 import { pool } from './db.js';
 import auth from './auth.js';
+import carrito from './carrito.js';
 
 const app = express();
 app.use(express.json());
 app.use('/auth', auth);
+app.use('/carrito', carrito);
 
 const COLUMNAS = 'id, titulo, autor, categoria, anio, precio::float8 AS precio, stock, descripcion, imagen';
 // Escapa % y _ para que se busquen como texto normal en un LIKE.

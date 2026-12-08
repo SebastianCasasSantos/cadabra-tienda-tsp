@@ -1,4 +1,5 @@
 -- Esquema de Cadabra. Se puede ejecutar varias veces (recrea las tablas).
+DROP TABLE IF EXISTS carrito;
 DROP TABLE IF EXISTS usuarios;
 DROP TABLE IF EXISTS libros;
 
@@ -20,4 +21,12 @@ CREATE TABLE usuarios (
   email         VARCHAR(150) NOT NULL UNIQUE,
   password_hash VARCHAR(100) NOT NULL,   -- contraseña cifrada con bcrypt, nunca en texto plano
   creado_en     TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+-- Carro de compras: una fila por libro y usuario, con la cantidad.
+CREATE TABLE carrito (
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  libro_id   INTEGER NOT NULL REFERENCES libros(id),
+  cantidad   INTEGER NOT NULL CHECK (cantidad > 0),
+  PRIMARY KEY (usuario_id, libro_id)
 );

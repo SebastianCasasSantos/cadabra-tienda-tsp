@@ -53,4 +53,16 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// Middleware: exige una sesión iniciada (cabecera Authorization: Bearer <token>).
+export function requerirSesion(req, res, next) {
+  const token = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
+  if (!token) return res.status(401).json({ error: 'Debes iniciar sesión' });
+  try {
+    req.usuario = jwt.verify(token, JWT_SECRET); // { id, nombre }
+    next();
+  } catch {
+    res.status(401).json({ error: 'Tu sesión no es válida o venció, inicia sesión de nuevo' });
+  }
+}
+
 export default router;
