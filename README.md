@@ -119,4 +119,25 @@ curl "http://localhost:3001/libros/filtro?categoria=Novela&precio_max=120000"
 - El carro guarda la cantidad por ítem y no permite superar el stock.
 
 ## Pruebas
-Aún no hay pruebas automatizadas.
+Hay un archivo de pruebas por módulo en `backend/tests/`. Se ejecutan contra la API real y una base de datos PostgreSQL, sin simulaciones.
+
+| Archivo | Módulos |
+|---|---|
+| `auth.test.js` | 1.1 Registro e inicio de sesión |
+| `libros.test.js` | 1.2 Búsqueda básica, 1.3 Búsqueda avanzada, 1.4 Artículos y características |
+| `carrito.test.js` | 1.6 Carro de compras |
+| `compra.test.js` | 1.5 Compra por artículo y del carro |
+| `historial.test.js` | 1.7 Historial de pedidos |
+
+Las pruebas **borran y recrean las tablas**, así que usan una base aparte, `cadabra_test`. Hay que crearla una vez:
+```bash
+createdb cadabra_test
+```
+Después:
+```bash
+cd backend
+npm test
+```
+Para usar otra base: `TEST_DATABASE_URL=postgresql://usuario:clave@localhost:5432/otra_base npm test`. Las pruebas se niegan a correr contra la base `cadabra`.
+
+Incluyen la prueba de dos compras simultáneas del último ejemplar, que necesita un PostgreSQL real.
