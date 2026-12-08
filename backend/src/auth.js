@@ -54,14 +54,22 @@ router.post('/login', async (req, res) => {
 });
 
 // Middleware: exige una sesión iniciada (cabecera Authorization: Bearer <token>).
-export function requerirSesion(req, res, next) {
+// Además de validar el token comprueba que el usuario siga existiendo (p. ej. si se recreó la base).
+export async function requerirSesion(req, res, next) {
   const token = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
   if (!token) return res.status(401).json({ error: 'Debes iniciar sesión' });
   try {
     req.usuario = jwt.verify(token, JWT_SECRET); // { id, nombre }
-    next();
   } catch {
-    res.status(401).json({ error: 'Tu sesión no es válida o venció, inicia sesión de nuevo' });
+    return res.status(401).json({ error: 'Tu sesión no es válida o venció, inicia sesión de nuevo' });
+  }
+  try {
+    const { rows } = await pool.query('SELECT 1 FROM usuarios WHERE id = $1', [req.usuario.id]);
+    if (rows.length === 0) return res.status(401).json({ error: 'Tu sesión no es válida o venció, inicia sesión de nuevo' });
+    next();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al validar la sesión' });
   }
 }
 

@@ -54,3 +54,6 @@ export const comprarLibro = (token, libroId, cantidad) => pedir('/pedidos', conT
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ libro_id: libroId, cantidad }),
 }));
+
+// Compra todo el carro (POST /pedidos sin cuerpo). Devuelve el pedido con todos sus ítems.
+export const comprarCarro = (token) => pedir('/pedidos', conToken(token, { method: 'POST' }));

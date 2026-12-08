@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro, comprarLibro } from './api.js';
+import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro, comprarLibro, comprarCarro } from './api.js';
 import Buscador from './components/Buscador.jsx';
 import FiltrosAvanzados from './components/FiltrosAvanzados.jsx';
 import TarjetaLibro from './components/TarjetaLibro.jsx';
@@ -67,6 +67,20 @@ export default function App() {
       if (!sesionVencida(e)) throw e;
     }
   }
+  // Compra todo el carro: descuenta el stock de cada libro en el catálogo y vacía el carro.
+  async function comprarTodo() {
+    try {
+      const pedido = await comprarCarro(sesion.token);
+      setLibros((actuales) => actuales.map((l) => {
+        const item = pedido.items.find((i) => i.libro_id === l.id);
+        return item ? { ...l, stock: l.stock - item.cantidad } : l;
+      }));
+      setCarro({ items: [], cantidad_articulos: 0, total: 0 });
+      return pedido;
+    } catch (e) {
+      if (!sesionVencida(e)) throw e;
+    }
+  }
   async function quitar(libroId) {
     try {
       setCarro(await quitarDelCarro(sesion.token, libroId));
@@ -123,7 +137,7 @@ export default function App() {
 
       {vista === 'carro' && sesion ? (
         <main>
-          <Carro carro={carro} onQuitar={quitar} onSeguirComprando={() => setVista('catalogo')} />
+          <Carro carro={carro} onQuitar={quitar} onComprarTodo={comprarTodo} onSeguirComprando={() => setVista('catalogo')} />
         </main>
       ) : (vista === 'login' || vista === 'registro') && !sesion ? (
         <main>
