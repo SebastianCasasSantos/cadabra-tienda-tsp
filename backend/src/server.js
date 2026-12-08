@@ -3,7 +3,7 @@ import { pool } from './db.js';
 
 const app = express();
 
-const COLUMNAS = 'id, titulo, autor, categoria, anio, precio::float8 AS precio, stock, descripcion';
+const COLUMNAS = 'id, titulo, autor, categoria, anio, precio::float8 AS precio, stock, descripcion, imagen';
 // Escapa % y _ para que se busquen como texto normal en un LIKE.
 const escapar = (texto) => texto.replace(/[\\%_]/g, '\\$&');
 
