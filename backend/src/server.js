@@ -3,11 +3,19 @@ import { pool } from './db.js';
 
 const app = express();
 
-// Lista todos los libros del catálogo.
-app.get('/libros', async (_req, res) => {
+// Lista los libros del catálogo. Con ?q=texto busca por título o autor
+// (coincidencia parcial, sin distinguir mayúsculas).
+app.get('/libros', async (req, res) => {
+  const q = String(req.query.q ?? '').trim();
   try {
-    const { rows } = await pool.query(
-      'SELECT id, titulo, autor, categoria, anio, precio::float8 AS precio, stock, descripcion FROM libros ORDER BY id');
+    let sql = 'SELECT id, titulo, autor, categoria, anio, precio::float8 AS precio, stock, descripcion FROM libros';
+    const params = [];
+    if (q) {
+      // Se escapan % y _ para que se busquen como texto normal.
+      params.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`);
+      sql += ' WHERE titulo ILIKE $1 OR autor ILIKE $1';
+    }
+    const { rows } = await pool.query(sql + ' ORDER BY id', params);
     res.json(rows);
   } catch (err) {
     console.error(err);
