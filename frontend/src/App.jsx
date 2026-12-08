@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { listarLibros, buscarLibros, filtrarLibros } from './api.js';
+import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro } from './api.js';
 import Buscador from './components/Buscador.jsx';
 import FiltrosAvanzados from './components/FiltrosAvanzados.jsx';
 import TarjetaLibro from './components/TarjetaLibro.jsx';
 import FichaLibro from './components/FichaLibro.jsx';
 import Autenticacion from './components/Autenticacion.jsx';
+import Carro from './components/Carro.jsx';
 import { leerSesion, guardarSesion, borrarSesion } from './sesion.js';
 
 export default function App() {
@@ -16,7 +17,8 @@ export default function App() {
   const [abierto, setAbierto] = useState(null); // id del libro cuya ficha está abierta
   const ultimaPeticion = useRef(0);
   const [sesion, setSesion] = useState(leerSesion); // { usuario, token } o null
-  const [vista, setVista] = useState('catalogo');   // 'catalogo' | 'login' | 'registro'
+  const [vista, setVista] = useState('catalogo');   // 'catalogo' | 'login' | 'registro' | 'carro'
+  const [carro, setCarro] = useState(null);          // { items, cantidad_articulos, total } o null
 
   function entrar(nueva) {
     guardarSesion(nueva);
@@ -26,6 +28,39 @@ export default function App() {
   function salir() {
     borrarSesion();
     setSesion(null);
+    setCarro(null);
+    setVista('catalogo');
+  }
+
+  // Si el servidor responde 401 la sesión venció: se cierra y se pide iniciar sesión de nuevo.
+  function sesionVencida(e) {
+    if (e.status !== 401) return false;
+    salir();
+    setAbierto(null);
+    setVista('login');
+    return true;
+  }
+
+  // Al iniciar sesión (o recargar con sesión guardada) se trae el carro del usuario.
+  useEffect(() => {
+    if (!sesion) return;
+    obtenerCarro(sesion.token).then(setCarro).catch(sesionVencida);
+  }, [sesion]);
+
+  // Las dos operaciones relanzan el error para que quien las llama pueda mostrarlo.
+  async function agregar(libroId, cantidad) {
+    try {
+      setCarro(await agregarAlCarro(sesion.token, libroId, cantidad));
+    } catch (e) {
+      if (!sesionVencida(e)) throw e;
+    }
+  }
+  async function quitar(libroId) {
+    try {
+      setCarro(await quitarDelCarro(sesion.token, libroId));
+    } catch (e) {
+      if (!sesionVencida(e)) throw e;
+    }
   }
 
   // Ejecuta una consulta e ignora la respuesta si ya se lanzó otra más reciente.
@@ -60,6 +95,9 @@ export default function App() {
           {sesion ? (
             <>
               <span>Hola, {sesion.usuario.nombre}</span>
+              <button className="secundario" onClick={() => setVista(vista === 'carro' ? 'catalogo' : 'carro')}>
+                {vista === 'carro' ? 'Catálogo' : `Carro (${carro?.cantidad_articulos ?? 0})`}
+              </button>
               <button className="secundario" onClick={salir}>Salir</button>
             </>
           ) : (
@@ -71,7 +109,11 @@ export default function App() {
         </nav>
       </header>
 
-      {vista !== 'catalogo' && !sesion ? (
+      {vista === 'carro' && sesion ? (
+        <main>
+          <Carro carro={carro} onQuitar={quitar} onSeguirComprando={() => setVista('catalogo')} />
+        </main>
+      ) : (vista === 'login' || vista === 'registro') && !sesion ? (
         <main>
           <Autenticacion
             key={vista}
@@ -111,7 +153,15 @@ export default function App() {
       </main>
       )}
 
-      {abierto && <FichaLibro id={abierto} onCerrar={() => setAbierto(null)} />}
+      {abierto && (
+        <FichaLibro
+          id={abierto}
+          conSesion={Boolean(sesion)}
+          onAgregar={agregar}
+          onIniciarSesion={() => { setAbierto(null); setVista('login'); }}
+          onCerrar={() => setAbierto(null)}
+        />
+      )}
     </>
   );
 }

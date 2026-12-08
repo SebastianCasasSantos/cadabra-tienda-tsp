@@ -2,7 +2,11 @@
 async function pedir(ruta, opciones) {
   const respuesta = await fetch(`/api${ruta}`, opciones);
   const cuerpo = await respuesta.json().catch(() => null);
-  if (!respuesta.ok) throw new Error(cuerpo?.error || `Error ${respuesta.status}`);
+  if (!respuesta.ok) {
+    const error = new Error(cuerpo?.error || `Error ${respuesta.status}`);
+    error.status = respuesta.status; // permite detectar 401 (sesión vencida)
+    throw error;
+  }
   return cuerpo;
 }
 
@@ -30,3 +34,16 @@ const enviarJson = (ruta, datos) => pedir(ruta, {
 // Ambas devuelven { usuario, token }.
 export const registrar = (datos) => enviarJson('/auth/register', datos);
 export const iniciarSesion = (datos) => enviarJson('/auth/login', datos);
+
+// Carro de compras (requiere la sesión: se envía el token). Todas devuelven { items, cantidad_articulos, total }.
+const conToken = (token, extra = {}) => ({ ...extra, headers: { ...extra.headers, Authorization: `Bearer ${token}` } });
+
+export const obtenerCarro = (token) => pedir('/carrito', conToken(token));
+
+export const agregarAlCarro = (token, libroId, cantidad) => pedir('/carrito', conToken(token, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ libro_id: libroId, cantidad }),
+}));
+
+export const quitarDelCarro = (token, libroId) => pedir(`/carrito/${libroId}`, conToken(token, { method: 'DELETE' }));

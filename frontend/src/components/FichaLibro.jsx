@@ -4,9 +4,25 @@ import { precio } from '../formato.js';
 import Portada from './Portada.jsx';
 
 // Ficha del libro (ventana modal): carga el detalle con GET /libros/:id.
-export default function FichaLibro({ id, onCerrar }) {
+export default function FichaLibro({ id, conSesion, onAgregar, onIniciarSesion, onCerrar }) {
   const [libro, setLibro] = useState(null);
   const [error, setError] = useState('');
+  const [cantidad, setCantidad] = useState(1);
+  const [mensaje, setMensaje] = useState(null); // { texto, error }
+  const [agregando, setAgregando] = useState(false);
+
+  async function agregar() {
+    setAgregando(true);
+    setMensaje(null);
+    try {
+      await onAgregar(libro.id, cantidad);
+      setMensaje({ texto: `Agregado al carro (${cantidad})` });
+    } catch (e) {
+      setMensaje({ texto: e.message, error: true });
+    } finally {
+      setAgregando(false);
+    }
+  }
 
   useEffect(() => {
     let activo = true;
@@ -39,6 +55,18 @@ export default function FichaLibro({ id, onCerrar }) {
                 <dt>Precio</dt><dd>{precio(libro.precio)}</dd>
                 <dt>Existencias</dt><dd>{libro.stock > 0 ? `${libro.stock} disponibles` : 'Agotado'}</dd>
               </dl>
+              {libro.stock > 0 && (
+                conSesion ? (
+                  <div className="agregar">
+                    <input type="number" min="1" max={libro.stock} value={cantidad} aria-label="Cantidad"
+                      onChange={(e) => setCantidad(Math.max(1, Math.floor(Number(e.target.value)) || 1))} />
+                    <button onClick={agregar} disabled={agregando}>Agregar al carro</button>
+                  </div>
+                ) : (
+                  <button onClick={onIniciarSesion}>Inicia sesión para comprar</button>
+                )
+              )}
+              {mensaje && <p className={mensaje.error ? 'error' : 'exito'} role="status">{mensaje.texto}</p>}
             </div>
           </div>
         )}
