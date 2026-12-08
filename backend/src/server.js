@@ -80,7 +80,7 @@ app.get('/libros/:id', async (req, res) => {
   }
   try {
     const { rows } = await pool.query(
-      `SELECT ${COLUMNAS} FROM libros WHERE id = $1`, [id]);
+      `SELECT ${COLUMNAS}, descripcion_larga FROM libros WHERE id = $1`, [id]);
     if (rows.length === 0) return res.status(404).json({ error: 'Libro no encontrado' });
     res.json(rows[0]);
   } catch (err) {

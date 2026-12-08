@@ -67,7 +67,7 @@ export default function FichaLibro({ id, conSesion, onAgregar, onComprar, onInic
             <div>
               <h2>{libro.titulo}</h2>
               <p className="autor">{libro.autor}</p>
-              <p>{libro.descripcion}</p>
+              <p className="descripcion-larga">{libro.descripcion_larga || libro.descripcion}</p>
               <dl>
                 <dt>Categoría</dt><dd>{libro.categoria}</dd>
                 <dt>Año</dt><dd>{libro.anio}</dd>

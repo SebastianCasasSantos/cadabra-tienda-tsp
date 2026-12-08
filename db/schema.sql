@@ -13,7 +13,8 @@ CREATE TABLE libros (
   anio        INTEGER       NOT NULL,
   precio      NUMERIC(10,2) NOT NULL CHECK (precio >= 0),
   stock       INTEGER       NOT NULL CHECK (stock >= 0),
-  descripcion VARCHAR(300)  NOT NULL,
+  descripcion VARCHAR(300)  NOT NULL,           -- resumen corto (listas y búsquedas)
+  descripcion_larga TEXT    NOT NULL,           -- descripción ampliada (ficha del libro)
   imagen      VARCHAR(300)             -- ruta o URL de la portada (opcional)
 );
 
