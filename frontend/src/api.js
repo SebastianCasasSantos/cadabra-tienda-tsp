@@ -47,3 +47,10 @@ export const agregarAlCarro = (token, libroId, cantidad) => pedir('/carrito', co
 }));
 
 export const quitarDelCarro = (token, libroId) => pedir(`/carrito/${libroId}`, conToken(token, { method: 'DELETE' }));
+
+// Compra por artículo (requiere sesión). Devuelve el pedido: { id, total, creado_en, items }.
+export const comprarLibro = (token, libroId, cantidad) => pedir('/pedidos', conToken(token, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ libro_id: libroId, cantidad }),
+}));

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro } from './api.js';
+import { listarLibros, buscarLibros, filtrarLibros, obtenerCarro, agregarAlCarro, quitarDelCarro, comprarLibro } from './api.js';
 import Buscador from './components/Buscador.jsx';
 import FiltrosAvanzados from './components/FiltrosAvanzados.jsx';
 import TarjetaLibro from './components/TarjetaLibro.jsx';
@@ -51,6 +51,18 @@ export default function App() {
   async function agregar(libroId, cantidad) {
     try {
       setCarro(await agregarAlCarro(sesion.token, libroId, cantidad));
+    } catch (e) {
+      if (!sesionVencida(e)) throw e;
+    }
+  }
+  // Compra un libro. Devuelve el pedido; también descuenta el stock en el catálogo
+  // que se ve en pantalla y refresca el carro (su tope de stock puede haber cambiado).
+  async function comprar(libroId, cantidad) {
+    try {
+      const pedido = await comprarLibro(sesion.token, libroId, cantidad);
+      setLibros((actuales) => actuales.map((l) => (l.id === libroId ? { ...l, stock: l.stock - cantidad } : l)));
+      obtenerCarro(sesion.token).then(setCarro).catch(() => {});
+      return pedido;
     } catch (e) {
       if (!sesionVencida(e)) throw e;
     }
@@ -158,6 +170,7 @@ export default function App() {
           id={abierto}
           conSesion={Boolean(sesion)}
           onAgregar={agregar}
+          onComprar={comprar}
           onIniciarSesion={() => { setAbierto(null); setVista('login'); }}
           onCerrar={() => setAbierto(null)}
         />
