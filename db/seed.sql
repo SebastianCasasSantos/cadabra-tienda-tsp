@@ -1,0 +1,22 @@
+-- 20 libros de colección. Precios en COP.
+INSERT INTO libros (titulo, autor, categoria, anio, precio, stock, descripcion) VALUES
+('Cien años de soledad', 'Gabriel García Márquez', 'Novela', 1967, 185000, 6, 'La saga de los Buendía en Macondo.'),
+('El coronel no tiene quien le escriba', 'Gabriel García Márquez', 'Novela', 1961, 120000, 4, 'La espera de una pensión que nunca llega.'),
+('Rayuela', 'Julio Cortázar', 'Novela', 1963, 150000, 5, 'La novela que se puede leer en dos órdenes.'),
+('Pedro Páramo', 'Juan Rulfo', 'Novela', 1955, 98000, 8, 'Un viaje a Comala, el pueblo de los muertos.'),
+('Ficciones', 'Jorge Luis Borges', 'Cuento', 1944, 135000, 5, 'Laberintos, bibliotecas infinitas y espejos.'),
+('El Aleph', 'Jorge Luis Borges', 'Cuento', 1949, 128000, 3, 'Un punto del espacio que contiene todos los puntos.'),
+('La ciudad y los perros', 'Mario Vargas Llosa', 'Novela', 1963, 110000, 6, 'Vida y violencia en un colegio militar de Lima.'),
+('Don Quijote de la Mancha', 'Miguel de Cervantes', 'Clásico', 1605, 320000, 2, 'El ingenioso hidalgo y su escudero Sancho.'),
+('Crimen y castigo', 'Fiódor Dostoievski', 'Clásico', 1866, 142000, 4, 'La culpa de un estudiante tras un asesinato.'),
+('Orgullo y prejuicio', 'Jane Austen', 'Clásico', 1813, 105000, 7, 'Elizabeth Bennet y el señor Darcy.'),
+('Frankenstein', 'Mary Shelley', 'Terror', 1818, 118000, 5, 'El moderno Prometeo.'),
+('Drácula', 'Bram Stoker', 'Terror', 1897, 125000, 4, 'El conde de Transilvania llega a Inglaterra.'),
+('1984', 'George Orwell', 'Ciencia ficción', 1949, 115000, 9, 'El Gran Hermano te vigila.'),
+('Un mundo feliz', 'Aldous Huxley', 'Ciencia ficción', 1932, 108000, 6, 'Una sociedad estable a costa de la libertad.'),
+('Fahrenheit 451', 'Ray Bradbury', 'Ciencia ficción', 1953, 112000, 5, 'Bomberos que queman libros.'),
+('El señor de los anillos: La comunidad del anillo', 'J. R. R. Tolkien', 'Fantasía', 1954, 230000, 3, 'Comienza el viaje a Mordor.'),
+('El hobbit', 'J. R. R. Tolkien', 'Fantasía', 1937, 160000, 6, 'Bilbo Bolsón y el tesoro de Smaug.'),
+('El principito', 'Antoine de Saint-Exupéry', 'Infantil', 1943, 85000, 12, 'Lo esencial es invisible a los ojos.'),
+('Los detectives salvajes', 'Roberto Bolaño', 'Novela', 1998, 138000, 4, 'Los poetas viscerales y su búsqueda.'),
+('Veinte poemas de amor y una canción desesperada', 'Pablo Neruda', 'Poesía', 1924, 95000, 7, 'El libro de poesía más leído en español.');
