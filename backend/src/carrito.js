@@ -1,4 +1,4 @@
-// Módulo 1.6: carro de compras (POST /carrito y GET /carrito). Requiere sesión iniciada.
+// Módulo 1.6: carro de compras (GET, POST y DELETE /carrito). Requiere sesión iniciada.
 import { Router } from 'express';
 import { pool } from './db.js';
 import { requerirSesion } from './auth.js';
@@ -55,6 +55,22 @@ router.post('/', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al agregar al carro' });
+  }
+});
+
+// Quita un libro del carro (todas sus unidades).
+router.delete('/:libro_id', async (req, res) => {
+  const libroId = Number(req.params.libro_id);
+  if (!Number.isInteger(libroId) || libroId < 1) {
+    return res.status(400).json({ error: 'El id del libro debe ser un entero positivo' });
+  }
+  try {
+    const borrado = await pool.query('DELETE FROM carrito WHERE usuario_id = $1 AND libro_id = $2', [req.usuario.id, libroId]);
+    if (borrado.rowCount === 0) return res.status(404).json({ error: 'Ese libro no está en tu carro' });
+    res.json(await leerCarrito(req.usuario.id));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al quitar del carro' });
   }
 });
 
